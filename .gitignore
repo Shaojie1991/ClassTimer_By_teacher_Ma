@@ -1,8 +1,10 @@
 __pycache__/
 *.py[cod]
+.venv/
+venv/
 build/
 dist/
 *.spec
+artifacts/
+backup/
 ClassTimer_By_teacher_Ma_source.zip
-.venv/
-venv/

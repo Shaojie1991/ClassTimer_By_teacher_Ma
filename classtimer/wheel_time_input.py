@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, Qt, QTimer, Signal
-from PySide6.QtGui import QIntValidator
+from PySide6.QtCore import QEvent, QPointF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QIcon, QIntValidator, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -11,6 +11,21 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+
+def chevron_icon(up: bool, color: str = "#7C8AA0") -> QIcon:
+    pixmap = QPixmap(36, 36)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    pen = QPen(QColor(color), 4.2)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    painter.setPen(pen)
+    y1, y2 = (22.0, 13.0) if up else (14.0, 23.0)
+    painter.drawPolyline([QPointF(10, y1), QPointF(18, y2), QPointF(26, y1)])
+    painter.end()
+    return QIcon(pixmap)
 
 
 class WheelTimeInput(QWidget):
@@ -38,7 +53,7 @@ class WheelTimeInput(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setMinimumSize(216, 74)
+        self.setFixedSize(216, 64)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
 
         self.label = QLabel(label)
@@ -55,14 +70,18 @@ class WheelTimeInput(QWidget):
 
         self.up_button = QToolButton()
         self.up_button.setObjectName("stepButton")
-        self.up_button.setText("^")
+        self.up_button.setIcon(chevron_icon(True))
+        self.up_button.setIconSize(QSize(18, 18))
+        self.up_button.setToolTip("增加（也可滚动鼠标滚轮）")
         self.up_button.setAutoRepeat(True)
         self.up_button.setAutoRepeatDelay(250)
         self.up_button.setAutoRepeatInterval(70)
 
         self.down_button = QToolButton()
         self.down_button.setObjectName("stepButton")
-        self.down_button.setText("v")
+        self.down_button.setIcon(chevron_icon(False))
+        self.down_button.setIconSize(QSize(18, 18))
+        self.down_button.setToolTip("减少（也可滚动鼠标滚轮）")
         self.down_button.setAutoRepeat(True)
         self.down_button.setAutoRepeatDelay(250)
         self.down_button.setAutoRepeatInterval(70)
